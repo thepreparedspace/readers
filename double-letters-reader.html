@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>double terminal consonants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Andika:wght@400;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF7EF;
+    --card:#FFFFFF;
+    --ink:#1F1B17;
+    --ink-soft:#7A7166;
+    --line:#E7DFD1;
+    --red:#C0272D;
+    --red-soft:#F7DEDF;
+    --gold:#C79A3C;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--cream); color:var(--ink); font-family:'Quicksand',sans-serif; -webkit-font-smoothing:antialiased; }
+  body.font-cursive .child-font{ font-family:'Dancing Script',cursive; }
+  body.font-print   .child-font{ font-family:'Andika',sans-serif; }
+  .wrap{ max-width:980px; margin:0 auto; padding:88px 24px 100px; position:relative; }
+
+  header{ text-align:center; margin-bottom:20px; }
+  header h1.child-font{ font-weight:700; font-size:52px; margin:0 0 4px; color:var(--ink); }
+  body.font-print header h1.child-font{ font-size:38px; }
+
+  .settings-btn{
+    position:fixed; top:60px; right:16px; width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,.7); border:1px solid var(--line); color:var(--ink-soft);
+    font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    opacity:.55; z-index:50; transition:opacity .15s ease;
+  }
+  .settings-btn:hover{ opacity:1; }
+
+  .settings-overlay{ display:none; position:fixed; inset:0; background:rgba(31,27,23,.45); z-index:100; align-items:center; justify-content:center; padding:20px; }
+  .settings-overlay.open{ display:flex; }
+  .settings-panel{ background:var(--card); border-radius:16px; max-width:520px; width:100%; max-height:85vh; overflow-y:auto; padding:26px 28px; position:relative; }
+  .settings-panel .close{ position:absolute; top:14px; right:16px; background:none; border:none; font-size:20px; color:var(--ink-soft); cursor:pointer; }
+  .settings-panel h2{ font-family:'Quicksand',sans-serif; font-size:19px; font-weight:700; margin:0 0 18px; color:var(--ink); }
+  .settings-panel h3{ font-family:'Quicksand',sans-serif; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-soft); margin:22px 0 10px; }
+  .settings-panel p{ font-family:'Quicksand',sans-serif; font-size:14px; line-height:1.6; color:var(--ink); margin:0 0 14px; }
+  .settings-panel strong{ color:var(--red); }
+
+  .toggle-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .toggle-row button{
+    flex:1; min-width:90px; padding:12px; border-radius:10px; border:2px solid var(--line);
+    background:var(--cream); font-family:'Quicksand',sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; color:var(--ink-soft);
+  }
+  .toggle-row button.active{ border-color:var(--red); color:var(--red); background:var(--red-soft); }
+  .toggle-row button .sample{ display:block; font-size:26px; margin-bottom:4px; color:var(--ink); }
+
+  .phonogram-nav{ display:flex; gap:12px; justify-content:center; margin-bottom:32px; flex-wrap:wrap; }
+  .phonogram-nav button.child-font{
+    font-weight:700; font-size:20px; padding:8px 24px; border-radius:30px; border:2px solid var(--line);
+    background:var(--card); color:var(--ink-soft); cursor:pointer; transition:.15s ease;
+  }
+  .phonogram-nav button.active{ color:#fff; background:var(--red); border-color:var(--red); }
+
+  .section{ display:none; }
+  .section.active{ display:block; }
+
+  .slip{ display:flex; justify-content:center; margin-bottom:22px; }
+  .slip-inner{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 26px; cursor:pointer; text-align:center; transition:transform .1s ease; }
+  .slip-inner.playing{ transform:scale(1.05); }
+  .slip-inner .phono.child-font{ font-weight:700; font-size:34px; line-height:1; color:var(--red); }
+
+  .word-carousel{ display:flex; justify-content:center; }
+  .word-card{
+    background:var(--card); border:1px solid var(--line); border-radius:20px; padding:44px 20px 26px;
+    text-align:center; cursor:pointer; user-select:none; transition:transform .12s ease, box-shadow .12s ease;
+    position:relative; display:none; width:100%; max-width:340px;
+  }
+  .word-card.active{ display:block; }
+  .word-card:hover{ transform:translateY(-2px); box-shadow:0 8px 20px rgba(31,27,23,.09); }
+
+  .word-card .display.child-font{ font-weight:600; font-size:58px; line-height:1; min-height:70px; display:flex; align-items:center; justify-content:center; letter-spacing:.01em; }
+  body.font-print .word-card .display.child-font{ font-size:44px; min-height:56px; }
+
+  .word-card .unit{ position:relative; padding:2px 3px; border-radius:6px; color:var(--ink); transition:transform .08s ease, background .08s ease; }
+  .word-card .unit.digraph{ color:var(--red); }
+  .word-card .unit.playing{ transform:scale(1.15); }
+
+  .word-card .hear-word{ display:none; margin-top:16px; font-size:26px; line-height:1; cursor:pointer; opacity:.85; }
+  .word-card .hear-word.visible{ display:block; }
+  .word-card .hear-word:hover{ opacity:1; transform:scale(1.1); }
+
+  .carousel-nav{ display:flex; align-items:center; justify-content:center; gap:28px; margin-top:22px; }
+  .carousel-nav button{
+    background:var(--card); border:1px solid var(--line); color:var(--ink-soft); width:46px; height:46px;
+    border-radius:50%; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s ease;
+  }
+  .carousel-nav button:hover:not(:disabled){ background:var(--red-soft); color:var(--red); border-color:var(--red-soft); }
+  .carousel-nav button:disabled{ opacity:.3; cursor:default; }
+
+  .carousel-dots{ display:flex; gap:7px; justify-content:center; margin-top:16px; flex-wrap:wrap; max-width:320px; margin-left:auto; margin-right:auto; }
+  .carousel-dots .dot{ width:9px; height:9px; border-radius:50%; background:var(--line); cursor:pointer; border:none; padding:0; }
+  .carousel-dots .dot.active{ background:var(--red); }
+  .carousel-dots .dot.list-dot{ background:var(--gold); }
+  .carousel-dots .dot.list-dot.active{ background:var(--red); }
+
+  .reading-list{ padding:34px 24px 26px; }
+  .reading-list .list-row{ display:flex; justify-content:center; align-items:center; gap:10px; padding:5px 0; cursor:pointer; }
+  .reading-list .list-word.child-font{ font-weight:600; font-size:26px; color:var(--ink); }
+  body.font-print .reading-list .list-word.child-font{ font-size:20px; }
+  .reading-list .list-word .digraph{ color:var(--red); }
+
+  footer{ text-align:center; margin-top:60px; font-size:12.5px; color:var(--ink-soft); line-height:1.7; }
+
+  .print-title{ display:none; }
+  @media print{
+    body{ background:#fff; }
+    .settings-btn, .settings-overlay, .phonogram-nav, .carousel-nav, .carousel-dots, header, footer{ display:none !important; }
+    .print-title{ display:block; font-family:'Dancing Script',cursive; font-size:28px; text-align:center; margin:0 0 14px; color:var(--ink); }
+    .section{ display:block !important; page-break-after:always; }
+    .section:last-child{ page-break-after:auto; }
+    .slip{ margin-bottom:16px; }
+    .slip-inner .phono.child-font{ font-family:'Dancing Script',cursive !important; font-size:30px; }
+    .word-carousel{ display:grid !important; grid-template-columns:repeat(2,1fr); gap:14px; }
+    .word-card{ display:block !important; break-inside:avoid; box-shadow:none; border:1.5px solid var(--line); padding:20px 10px; max-width:none; }
+    .word-card .display.child-font{ font-family:'Dancing Script',cursive !important; font-size:36px; min-height:44px; }
+    .word-card .hear-word{ display:none !important; }
+    .reading-list{ grid-column:1/-1; }
+    .reading-list .list-word.child-font{ font-family:'Dancing Script',cursive !important; font-size:22px; }
+    .settings-panel-print{
+      display:block !important; page-break-before:always; font-family:'Dancing Script',cursive;
+      font-size:19px; line-height:1.5; color:var(--ink); padding:30px 10px;
+    }
+    .settings-panel-print h2{ font-family:'Dancing Script',cursive; font-weight:700; font-size:34px; margin:0 0 18px; text-align:center; }
+    .settings-panel-print p{ margin:0 0 16px; }
+    .settings-panel-print strong{ color:var(--red); }
+    .wrap{ padding:20px 30px; }
+  }
+  .settings-panel-print{ display:none; }
+.tps-nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(251,247,239,0.97);backdrop-filter:blur(10px);border-bottom:1px solid rgba(231,223,209,0.8);}
+.tps-nav-brand{font-size:0.9rem;font-weight:600;color:#27500A;text-decoration:none;display:flex;align-items:center;gap:7px;}
+.tps-nav-brand svg{width:16px;height:16px;flex-shrink:0;}
+.tps-nav-back{font-size:0.85rem;color:#7A7166;text-decoration:none;font-weight:500;transition:color .2s;}
+.tps-nav-back:hover{color:#27500A;}
+</style>
+</head>
+<body class="font-cursive">
+<nav class="tps-nav" aria-label="site navigation">
+  <a href="https://thepreparedspace.github.io" class="tps-nav-brand">
+    <svg viewBox="0 0 36 26" aria-hidden="true"><ellipse cx="18" cy="19" rx="13" ry="7" fill="#5A8C3C"/><circle cx="9" cy="9" r="6" fill="#5A8C3C"/><circle cx="21" cy="7" r="6.5" fill="#5A8C3C"/></svg>
+    The Prepared Space
+  </a>
+  <a href="https://thepreparedspace.github.io" class="tps-nav-back">← back to home</a>
+</nav>
+<button class="settings-btn" id="settingsBtn" aria-label="settings" title="settings">⚙</button>
+
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-panel">
+    <button class="close" id="settingsClose" aria-label="close">✕</button>
+    <h2>for the guide</h2>
+
+    <h3>letter style</h3>
+    <div class="toggle-row" id="letterStyleToggle">
+      <button data-font="cursive" class="active"><span class="sample" style="font-family:'Dancing Script',cursive;">puff</span>cursive</button>
+      <button data-font="print"><span class="sample" style="font-family:'Andika',sans-serif;">puff</span>print</button>
+    </div>
+
+    <h3>the rule behind this pattern</h3>
+    <p>This spelling pattern is sometimes called the <strong>"FLOSS rule"</strong> or <strong>"floss words"</strong>: in a one-syllable word with a short vowel, if it ends in the sound /f/, /l/, /s/, or /z/, that final letter is usually doubled — f, l, s, and z, spelling "floss." "Double terminal consonants" and "FLOSS rule" both describe the same pattern; neither term comes from Montessori's own writing, since English's spelling irregularities don't arise in Italian.</p>
+
+    <h3>how this differs from a digraph</h3>
+    <p>Nothing new is being <em>heard</em> here — "ff" still says the same single /f/ sound the child already knows, just once, even though it's written twice. This is purely a spelling convention: after a short vowel, f, l, s, and z are doubled in writing. Because there's no new sound at all, this reader reuses the child's existing single-letter recordings rather than needing fresh ones.</p>
+
+    <h3>how to present this work</h3>
+    <p>Tap the small name-slip at the top of each section first — the child hears the plain single-letter sound, exactly as they already know it. Each word card shows the whole word immediately, the doubled ending in red. Tapping any single letter, or the red ending, plays <strong>a real recorded human voice — not synthesized speech</strong>. Tapping the word itself reveals a speaker icon — tapping that speaks the whole word naturally, as a control of error the child can use independently.</p>
+
+    <h3>keeping it phonetic</h3>
+    <p>Every word here is fully decodable. A few look-alike traps were deliberately excluded: <strong>roll, toll, poll, troll</strong> use a long "o" rather than the short vowel this pattern assumes; <strong>full, bull, pull</strong> use the short-oo sound from the oo-reader, not a plain short "u"; and <strong>ball, call, fall, hall, mall, small, stall, tall, wall</strong> shift their vowel sound entirely before "ll" — none of these are oversights.</p>
+
+    <h3>a note on "zz"</h3>
+    <p>English has very few clean words of this shape. This reader shows that honestly, with a short set of just three — buzz, fuzz, fizz — rather than padding it out with weaker words.</p>
+
+    <h3>extending to the home</h3>
+    <p>This reader is meant as an extension of the prepared environment into the home — usable by a parent unfamiliar with Montessori method, so the child can keep practicing independently between sessions.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1 class="child-font">double terminal consonants</h1>
+  </header>
+
+  <div class="phonogram-nav" id="navContainer"></div>
+
+  <div id="sections"></div>
+
+  <footer>
+    tap a letter — including the red ending — to hear its recorded sound &middot;
+    tap the word to reveal the speaker icon &middot;
+    tap the speaker icon to hear the whole word spoken naturally &middot;
+    use the arrows or dots to move between cards
+  </footer>
+
+  <div class="settings-panel-print">
+    <h2>for the guide</h2>
+    <p><strong>How to present.</strong> Tap the small name-slip first for the plain single-letter sound. Each word card shows the whole word at once, doubled ending in red. Tap any letter for its recorded sound, tap the word for the speaker icon, tap that to hear the word spoken as a control of error.</p>
+    <p><strong>A note on this pattern.</strong> Doubling doesn't create a new sound — "ff" still says one plain /f/. This is a spelling convention only, taught after the single letter sounds are already secure. Commonly called the "FLOSS rule" in phonics teaching — f, l, s, z double after a short vowel — though this term comes from general phonics tradition, not from Montessori's own writing.</p>
+  </div>
+</div>
+
+<script>
+const WORD_BANKS = {
+  ff: ["puff","cuff","cliff","sniff","stuff","fluff","off","stiff","gruff","bluff","scuff"],
+  ll: ["hill","bill","fill","pill","tell","bell","sell","smell","spell","shell","yell","chill","mill","drill","grill","spill","shrill","dull","gull"],
+  ss: ["kiss","hiss","toss","pass","glass","grass","class","mess","boss","miss","fuss","less","loss","brass","chess","dress","press","cross","moss","floss"],
+  zz: ["buzz","fuzz","fizz","frizz"]
+};
+
+const POOL_INFO = {
+  ff: { label: "ff", letter: "f" },
+  ll: { label: "ll", letter: "l" },
+  ss: { label: "ss", letter: "s" },
+  zz: { label: "zz", letter: "z" }
+};
+
+let activeTab = 'ff';
+
+function splitIntoSets(bank){
+  if(bank.length <= 10) return [ bank.slice() ];
+  const half = Math.ceil(bank.length / 2);
+  return [ bank.slice(0, half), bank.slice(half) ];
+}
+
+// ---- audio engine ----
+const audioCache = {};
+function playSound(id, pulseEl){
+  if(pulseEl){ pulseEl.classList.add('playing'); setTimeout(() => pulseEl.classList.remove('playing'), 220); }
+  if(!audioCache[id]) audioCache[id] = new Audio(`sounds/${id}.mp3`);
+  const a = audioCache[id];
+  a.currentTime = 0;
+  a.play().catch(() => {});
+}
+function speakWord(word, pulseEl){
+  if(pulseEl){ pulseEl.classList.add('playing'); setTimeout(() => pulseEl.classList.remove('playing'), 350); }
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(word);
+  utter.rate = 0.85; utter.pitch = 1; utter.lang = 'en-US';
+  window.speechSynthesis.speak(utter);
+}
+
+function unitSpan(unit, id, isDouble){
+  const cls = isDouble ? "unit digraph" : "unit";
+  return `<span class="${cls}" data-sound-id="${id}">${unit}</span>`;
+}
+// doubled ending is always the final two letters; reuse the plain letter's own recording
+function wholeHTML(word, letter){
+  const head = word.slice(0, -2);
+  const tail = word.slice(-2); // e.g. "ff"
+  let html = '';
+  head.split('').forEach(ch => { html += unitSpan(ch, `letter-${ch}`, false); });
+  html += unitSpan(tail, `letter-${letter}`, true);
+  return html;
+}
+
+function buildSection(poolKey){
+  const info = POOL_INFO[poolKey];
+  const groups = (poolKey === 'ff') ? [ WORD_BANKS[poolKey].slice() ] : splitIntoSets(WORD_BANKS[poolKey]);
+  const section = document.createElement('div');
+  section.className = 'section';
+  section.dataset.p = poolKey;
+
+  const printTitle = document.createElement('div');
+  printTitle.className = 'print-title';
+  printTitle.textContent = `${info.label} — ${WORD_BANKS[poolKey].slice(0,3).join(', ')}…`;
+  section.appendChild(printTitle);
+
+  const slip = document.createElement('div');
+  slip.className = 'slip';
+  const slipInner = document.createElement('div');
+  slipInner.className = 'slip-inner';
+  slipInner.innerHTML = `<div class="phono child-font">${info.label}</div>`;
+  slipInner.addEventListener('click', () => playSound(`letter-${info.letter}`, slipInner));
+  slip.appendChild(slipInner);
+  section.appendChild(slip);
+
+  const carousel = document.createElement('div');
+  carousel.className = 'word-carousel';
+  const cards = [];
+
+  function addWordCard(word){
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.dataset.printWhole = word;
+
+    const display = document.createElement('div');
+    display.className = 'display child-font';
+    display.innerHTML = wholeHTML(word, info.letter);
+
+    const hearWord = document.createElement('div');
+    hearWord.className = 'hear-word';
+    hearWord.textContent = '🔊';
+
+    card.appendChild(display);
+    card.appendChild(hearWord);
+    carousel.appendChild(card);
+    cards.push(card);
+
+    display.addEventListener('click', (e) => {
+      const unitEl = e.target.closest('.unit');
+      if(!unitEl) return;
+      e.stopPropagation();
+      playSound(unitEl.dataset.soundId, unitEl);
+    });
+    hearWord.addEventListener('click', (e) => {
+      e.stopPropagation();
+      speakWord(word, display);
+    });
+    card.addEventListener('click', () => hearWord.classList.add('visible'));
+  }
+
+  function addReadingList(groupWords){
+    const listCard = document.createElement('div');
+    listCard.className = 'word-card reading-list';
+    groupWords.forEach(word => {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'list-word child-font';
+      const head = word.slice(0, -2);
+      const tail = word.slice(-2);
+      wordSpan.innerHTML = head + `<span class="digraph">${tail}</span>`;
+      row.appendChild(wordSpan);
+      row.addEventListener('click', (e) => { e.stopPropagation(); speakWord(word, wordSpan); });
+      listCard.appendChild(row);
+    });
+    carousel.appendChild(listCard);
+    cards.push(listCard);
+  }
+
+  groups.forEach(groupWords => {
+    groupWords.forEach(word => addWordCard(word));
+    addReadingList(groupWords);
+  });
+
+  section.appendChild(carousel);
+
+  const nav = document.createElement('div');
+  nav.className = 'carousel-nav';
+  nav.innerHTML = `<button class="prev" aria-label="previous">‹</button><button class="next" aria-label="next">›</button>`;
+  section.appendChild(nav);
+
+  const dots = document.createElement('div');
+  dots.className = 'carousel-dots';
+  cards.forEach((c, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'dot' + (c.classList.contains('reading-list') ? ' list-dot' : '');
+    dot.dataset.i = i;
+    dots.appendChild(dot);
+  });
+  section.appendChild(dots);
+
+  let current = 0;
+  function showCard(i){
+    current = ((i % cards.length) + cards.length) % cards.length;
+    cards.forEach((c, idx) => c.classList.toggle('active', idx === current));
+    dots.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === current));
+    cards.forEach(c => { const hw = c.querySelector('.hear-word'); if(hw) hw.classList.remove('visible'); });
+  }
+  nav.querySelector('.prev').addEventListener('click', () => showCard(current - 1));
+  nav.querySelector('.next').addEventListener('click', () => showCard(current + 1));
+  dots.querySelectorAll('.dot').forEach(d => d.addEventListener('click', () => showCard(parseInt(d.dataset.i, 10))));
+  showCard(0);
+
+  return section;
+}
+
+const navContainer = document.getElementById('navContainer');
+const sectionsContainer = document.getElementById('sections');
+
+function rebuildAll(){
+  navContainer.innerHTML = '';
+  Object.keys(POOL_INFO).forEach(poolKey => {
+    const btn = document.createElement('button');
+    btn.className = 'child-font' + (poolKey === activeTab ? ' active' : '');
+    btn.dataset.p = poolKey;
+    btn.textContent = POOL_INFO[poolKey].label;
+    btn.addEventListener('click', () => {
+      activeTab = poolKey;
+      navContainer.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sectionsContainer.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      sectionsContainer.querySelector(`.section[data-p="${activeTab}"]`).classList.add('active');
+    });
+    navContainer.appendChild(btn);
+  });
+
+  sectionsContainer.innerHTML = '';
+  Object.keys(POOL_INFO).forEach(poolKey => sectionsContainer.appendChild(buildSection(poolKey)));
+  const target = sectionsContainer.querySelector(`.section[data-p="${activeTab}"]`);
+  if(target) target.classList.add('active');
+}
+rebuildAll();
+
+// ---- settings panel ----
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsOverlay = document.getElementById('settingsOverlay');
+const settingsClose = document.getElementById('settingsClose');
+settingsBtn.addEventListener('click', () => settingsOverlay.classList.add('open'));
+settingsClose.addEventListener('click', () => settingsOverlay.classList.remove('open'));
+settingsOverlay.addEventListener('click', (e) => { if(e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
+
+document.querySelectorAll('#letterStyleToggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#letterStyleToggle button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.body.classList.remove('font-cursive', 'font-print');
+    document.body.classList.add(btn.dataset.font === 'print' ? 'font-print' : 'font-cursive');
+  });
+});
+</script>
+<script>
+(function(){
+  document.addEventListener('DOMContentLoaded', function(){
+    const h1 = document.querySelector('header h1');
+    if(h1){
+      h1.style.cursor = 'pointer';
+      h1.title = 'tap to hear';
+      h1.addEventListener('click', function(){
+        if(!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance('double terminal consonants');
+        u.rate = 0.85; u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+      });
+    }
+  });
+})();
+</script>
+</body>
+</html>
